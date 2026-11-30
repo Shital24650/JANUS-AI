@@ -12,7 +12,7 @@
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![License](https://img.shields.io/badge/License-See%20repository-lightgrey)](#license)
 
-[**Launch JANUS AI**](https://janus-ai-9421d.web.app/) · [**Source Code**](https://github.com/Shital24650/JANUS-AI) · [**GitHub Actions**](https://github.com/Shital24650/JANUS-AI/actions) · [**Architecture**](ARCHITECTURE.md)
+[**Launch JANUS AI**](https://janus-ai-9421d.firebaseapp.com/) · [**Source Code**](https://github.com/Shital24650/JANUS-AI) · [**GitHub Actions**](https://github.com/Shital24650/JANUS-AI/actions) · [**Architecture**](ARCHITECTURE.md)
 
 </div>
 
@@ -35,7 +35,7 @@ JANUS AI combines:
 
 The application is designed around transparency: an unavailable on-device model should be reported as unavailable, and an SDK response without a recognized inference source should not be presented as verified local or cloud execution.
 
-**Live application:** https://janus-ai-9421d.web.app/
+**Live application:** https://janus-ai-9421d.firebaseapp.com/
 
 ## 2. Problem Statement
 
@@ -389,7 +389,7 @@ See the [Verification Report](docs/VERIFICATION_REPORT.md) for the evidence matr
 
 The production application is hosted on Firebase Hosting:
 
-https://janus-ai-9421d.web.app/
+https://janus-ai-9421d.firebaseapp.com/
 
 For an authorized project maintainer with Firebase CLI access and a correctly configured environment:
 
@@ -447,6 +447,6 @@ No open-source license is declared in this repository at the time of writing. Un
 **JANUS AI**  
 *Your knowledge. Your intelligence. Always within reach.*
 
-[Launch Application](https://janus-ai-9421d.web.app/) · [Explore the Repository](https://github.com/Shital24650/JANUS-AI) · [View Verification Runs](https://github.com/Shital24650/JANUS-AI/actions)
+[Launch Application](https://janus-ai-9421d.firebaseapp.com/) · [Explore the Repository](https://github.com/Shital24650/JANUS-AI) · [View Verification Runs](https://github.com/Shital24650/JANUS-AI/actions)
 
 </div>
