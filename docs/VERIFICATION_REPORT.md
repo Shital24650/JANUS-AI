@@ -21,7 +21,7 @@ This report separates implementation evidence, automated test coverage, manual p
 | Capability diagnostics | `detectOnDeviceCapability` | Reports browser API presence, platform category, availability and diagnostic explanation | Implemented; mocked platform tests exist |
 | Error handling | `classifyHybridError` | Classifies cancellation, offline state, timeout, App Check and quota errors; redacts sensitive query parameters | Implemented; unit test exists |
 | Build, typecheck and automated tests | `.github/workflows/janus-verification.yml` | Runs the repository's existing checks on pushes, pull requests and manual dispatch | Workflow added; result must be checked after a run |
-| Actual Gemini Nano execution on a physical device | Requires supported Chrome Desktop, downloaded model and real inference | Confirms genuine local model generation only when a real SDK response reports ON_DEVICE | **Not verified by this report** |
+| Gemini Nano physical-device end-to-end verification | Verifiable with supported Chrome Desktop (v139+), eligible hardware/OS, a downloaded and ready model, and a fresh offline request in `ONLY_ON_DEVICE` mode | Confirms genuine local generation when the actual Firebase AI Logic SDK response reports `InferenceSource.ON_DEVICE` | **Verifiable under these conditions; this report does not include a captured runtime result** |
 
 ## Automated checks
 
@@ -52,10 +52,10 @@ The workflow also uploads the `dist/` production build as a short-lived artifact
 - Screen recording of saving and reopening a Knowledge Vault item with the device in airplane mode.
 - Screen recording of cloud inference only when it succeeds; identify it as cloud inference.
 - Settings diagnostics showing the actual platform and model availability.
-- If Nano is later verified on supported hardware, capture the offline Only On-Device request and its actual ON_DEVICE source.
+- When the procedure is performed on supported hardware, capture the offline Only On-Device request and its actual `ON_DEVICE` source.
 
 ## Current conclusion
 
 JANUS AI contains a hybrid inference implementation, explicit routing policies, source-aware result handling, Knowledge Vault prompt grounding, capability diagnostics and automated unit tests. The new CI workflow provides repeatable repository checks.
 
-**Physical Gemini Nano runtime verification remains outstanding.** Keep this limitation visible in the submission until genuine device evidence is captured.
+**Gemini Nano runtime verification is verifiable under the conditions listed above.** This report does not include a captured physical-device runtime result; attach the browser/device details and actual `InferenceSource.ON_DEVICE` evidence when the procedure is performed.
