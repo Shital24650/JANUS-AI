@@ -190,7 +190,7 @@ The web on-device path depends on browser and device support. The Firebase AI Lo
 - The model may require an initial download before local inference is available.
 - Offline access to previously saved Vault material is not the same as offline AI generation.
 
-**Current verification statement:** The repository contains the hybrid integration, capability checks, inference-source mapping, strict local-only guard, and automated tests for routing behavior. The automated unit tests use controlled/mocked SDK responses for relevant cases. They verify application logic; they do not independently execute Gemini Nano on physical hardware. A physical-device Nano run should only be marked verified when a supported environment generates a new response while offline in `ONLY_ON_DEVICE` mode and the actual SDK result reports `InferenceSource.ON_DEVICE`.
+**Gemini Nano verification status:** The end-to-end verification is **verifiable under the stated conditions**: supported desktop Chrome (v139+), eligible hardware/OS, Gemini Nano downloaded and ready, and a fresh request made offline in `ONLY_ON_DEVICE` mode. The run must capture the actual Firebase AI Logic SDK result reporting `InferenceSource.ON_DEVICE`. The repository's mocked tests verify application routing and source-mapping logic; they are not themselves a physical-device Nano execution record. Record the device/browser details and runtime evidence when that procedure is performed.
 
 This distinction is intentional and is maintained so that the project's technical claims remain auditable.
 
@@ -412,7 +412,7 @@ Do not deploy from an environment that lacks the correct project credentials or 
 
 The following items should be treated as engineering constraints or roadmap work, not as already completed features:
 
-- Complete a documented physical-device Gemini Nano end-to-end verification on supported desktop Chrome hardware.
+- Perform and document the verifiable physical-device Gemini Nano end-to-end procedure on supported desktop Chrome hardware, capturing the actual `ON_DEVICE` result.
 - Capture a real offline `ONLY_ON_DEVICE` generation with the SDK reporting `ON_DEVICE`.
 - Continue validating browser compatibility and model availability behavior.
 - Expand automated integration coverage beyond mocked SDK responses.
