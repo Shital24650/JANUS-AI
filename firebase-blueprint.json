@@ -1,0 +1,467 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User-isolated workspace settings and hybrid inference preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the JANUS AI workspace.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "preferredInferenceMode": {
+          "type": "string",
+          "description": "Default Firebase AI Logic InferenceMode.",
+          "enum": [
+            "prefer_on_device",
+            "prefer_in_cloud",
+            "only_on_device",
+            "only_in_cloud"
+          ]
+        },
+        "preferredCloudModel": {
+          "type": "string",
+          "description": "Cloud fallback model identifier for Firebase AI Logic.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "preferredInferenceMode",
+        "preferredCloudModel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KnowledgeMaterial": {
+      "title": "KnowledgeMaterial",
+      "description": "A user-owned knowledge source stored in the Knowledge Vault.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the material owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise title of the knowledge material.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "description": "Primary organizational category.",
+          "enum": [
+            "Architecture",
+            "Research",
+            "Engineering",
+            "Strategy",
+            "Notes",
+            "Reference"
+          ]
+        },
+        "sourceType": {
+          "type": "string",
+          "description": "Format of the saved material.",
+          "enum": [
+            "note",
+            "article",
+            "documentation",
+            "transcript"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "description": "Full text content of the material.",
+          "minLength": 1,
+          "maxLength": 24000
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional brief summary.",
+          "maxLength": 2000
+        },
+        "sourceInfo": {
+          "type": "string",
+          "description": "Optional source attribution, URL, or book/author citation.",
+          "maxLength": 400
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the material is pinned in Knowledge Vault."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of up to 8 short topic tags."
+        },
+        "wordCount": {
+          "type": "number",
+          "description": "Word count of the material content."
+        },
+        "masteryStatus": {
+          "type": "string",
+          "description": "Learning mastery state.",
+          "enum": [
+            "captured",
+            "reviewed",
+            "mastered"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "category",
+        "sourceType",
+        "content",
+        "tags",
+        "wordCount",
+        "masteryStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Metadata header for an AI Assistant workspace thread.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Conversation document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the conversation owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "selectedMaterialIds": {
+          "type": "array",
+          "description": "Bounded list of up to 10 selected KnowledgeMaterial IDs."
+        },
+        "inferenceMode": {
+          "type": "string",
+          "description": "Selected InferenceMode for this conversation.",
+          "enum": [
+            "prefer_on_device",
+            "prefer_in_cloud",
+            "only_on_device",
+            "only_in_cloud"
+          ]
+        },
+        "messageCount": {
+          "type": "number",
+          "description": "Count of messages in the conversation subcollection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "selectedMaterialIds",
+        "inferenceMode",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual turn in a Conversation subcollection with verified inference telemetry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Message document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Message sender role.",
+          "enum": [
+            "user",
+            "assistant"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "description": "Message body.",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "routeStatus": {
+          "type": "string",
+          "description": "Verified inference route confirmed by Firebase AI Logic SDK.",
+          "enum": [
+            "on_device",
+            "in_cloud",
+            "unavailable",
+            "failed",
+            "user_input"
+          ]
+        },
+        "inferenceMode": {
+          "type": "string",
+          "description": "Configured InferenceMode at execution time.",
+          "enum": [
+            "prefer_on_device",
+            "prefer_in_cloud",
+            "only_on_device",
+            "only_in_cloud"
+          ]
+        },
+        "modelName": {
+          "type": "string",
+          "description": "Reported model or runtime identifier.",
+          "maxLength": 100
+        },
+        "latencyMs": {
+          "type": "number",
+          "description": "Measured client-observed execution duration in milliseconds."
+        },
+        "sourceMaterialIds": {
+          "type": "array",
+          "description": "Bounded list of up to 10 material IDs included as grounding context."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Optional failure diagnostic message.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was persisted."
+        }
+      },
+      "required": [
+        "id",
+        "conversationId",
+        "ownerId",
+        "role",
+        "content",
+        "routeStatus",
+        "inferenceMode",
+        "modelName",
+        "latencyMs",
+        "sourceMaterialIds",
+        "createdAt"
+      ]
+    },
+    "StudySet": {
+      "title": "StudySet",
+      "description": "Learning Studio output generated from a KnowledgeMaterial.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "StudySet document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "materialId": {
+          "type": "string",
+          "description": "Referenced KnowledgeMaterial ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "materialTitle": {
+          "type": "string",
+          "description": "Snapshot title of the studied material.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "mode": {
+          "type": "string",
+          "description": "Learning Studio artifact mode.",
+          "enum": [
+            "summary",
+            "explanation",
+            "flashcards",
+            "quiz",
+            "learning_plan"
+          ]
+        },
+        "routeStatus": {
+          "type": "string",
+          "description": "Verified inference route that produced this study set.",
+          "enum": [
+            "on_device",
+            "in_cloud"
+          ]
+        },
+        "summaryText": {
+          "type": "string",
+          "description": "Structured summary markdown/text.",
+          "maxLength": 8000
+        },
+        "explanationText": {
+          "type": "string",
+          "description": "Simple intuitive explanation text.",
+          "maxLength": 8000
+        },
+        "flashcards": {
+          "type": "array",
+          "description": "Bounded array of up to 20 flashcard objects."
+        },
+        "quizQuestions": {
+          "type": "array",
+          "description": "Bounded array of up to 15 multiple-choice questions."
+        },
+        "learningPlan": {
+          "type": "array",
+          "description": "Bounded array of up to 12 structured learning sessions."
+        },
+        "completedCount": {
+          "type": "number",
+          "description": "Number of study repetitions completed."
+        },
+        "lastScorePercent": {
+          "type": "number",
+          "description": "Most recent quiz score percentage (0-100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "materialId",
+        "materialTitle",
+        "mode",
+        "routeStatus",
+        "completedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-isolated user profile and hybrid inference preferences."
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": {
+        "$ref": "#/entities/KnowledgeMaterial"
+      },
+      "description": "User-owned Knowledge Vault materials."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": {
+        "$ref": "#/entities/Conversation"
+      },
+      "description": "User-owned AI Assistant conversation threads."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Individual messages inside a user's conversation thread."
+    },
+    "/users/{userId}/studySets/{studySetId}": {
+      "schema": {
+        "$ref": "#/entities/StudySet"
+      },
+      "description": "User-owned Learning Studio artifacts and progress records."
+    }
+  }
+}

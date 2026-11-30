@@ -1,0 +1,233 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidInferenceMode(mode) {
+      return mode in ['prefer_on_device', 'prefer_in_cloud', 'only_on_device', 'only_in_cloud'];
+    }
+
+    function isBoundedStringArray(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredInferenceMode', 'preferredCloudModel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'preferredInferenceMode', 'preferredCloudModel', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidInferenceMode(data.preferredInferenceMode)
+        && data.preferredCloudModel is string && data.preferredCloudModel.size() >= 1 && data.preferredCloudModel.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMaterial(data, userId, materialId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'category', 'sourceType', 'content', 'tags', 'wordCount', 'masteryStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'category', 'sourceType', 'content', 'summary', 'sourceInfo', 'pinned', 'tags', 'wordCount', 'masteryStatus', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == materialId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category in ['Architecture', 'Research', 'Engineering', 'Strategy', 'Notes', 'Reference']
+        && data.sourceType in ['note', 'article', 'documentation', 'transcript']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 24000
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 2000))
+        && (!('sourceInfo' in data) || (data.sourceInfo is string && data.sourceInfo.size() <= 400))
+        && (!('pinned' in data) || data.pinned is bool)
+        && isBoundedStringArray(data.tags, 8)
+        && data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 100000
+        && data.masteryStatus in ['captured', 'reviewed', 'mastered']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data, userId, conversationId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'selectedMaterialIds', 'inferenceMode', 'messageCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'selectedMaterialIds', 'inferenceMode', 'messageCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == conversationId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && isBoundedStringArray(data.selectedMaterialIds, 10)
+        && isValidInferenceMode(data.inferenceMode)
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 5000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId, conversationId, messageId) {
+      return data.keys().hasAll(['id', 'conversationId', 'ownerId', 'role', 'content', 'routeStatus', 'inferenceMode', 'modelName', 'latencyMs', 'sourceMaterialIds', 'createdAt'])
+        && data.keys().hasOnly(['id', 'conversationId', 'ownerId', 'role', 'content', 'routeStatus', 'inferenceMode', 'modelName', 'latencyMs', 'sourceMaterialIds', 'errorMessage', 'createdAt'])
+        && isValidId(data.id) && data.id == messageId
+        && isValidId(data.conversationId) && data.conversationId == conversationId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 16000
+        && data.routeStatus in ['on_device', 'in_cloud', 'unavailable', 'failed', 'user_input']
+        && isValidInferenceMode(data.inferenceMode)
+        && data.modelName is string && data.modelName.size() <= 100
+        && data.latencyMs is number && data.latencyMs >= 0 && data.latencyMs <= 600000
+        && isBoundedStringArray(data.sourceMaterialIds, 10)
+        && (!('errorMessage' in data) || (data.errorMessage is string && data.errorMessage.size() <= 500))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudySet(data, userId, studySetId) {
+      return data.keys().hasAll(['id', 'ownerId', 'materialId', 'materialTitle', 'mode', 'routeStatus', 'completedCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'materialId', 'materialTitle', 'mode', 'routeStatus', 'summaryText', 'explanationText', 'flashcards', 'quizQuestions', 'learningPlan', 'completedCount', 'lastScorePercent', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == studySetId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && isValidId(data.materialId)
+        && data.materialTitle is string && data.materialTitle.size() >= 1 && data.materialTitle.size() <= 160
+        && data.mode in ['summary', 'explanation', 'flashcards', 'quiz', 'learning_plan']
+        && data.routeStatus in ['on_device', 'in_cloud']
+        && (!('summaryText' in data) || (data.summaryText is string && data.summaryText.size() <= 8000))
+        && (!('explanationText' in data) || (data.explanationText is string && data.explanationText.size() <= 8000))
+        && (!('flashcards' in data) || (data.flashcards is list && data.flashcards.size() <= 20 && (data.flashcards.size() == 0 || (data.flashcards[0] is map && data.flashcards[0].keys().hasOnly(['front', 'back']) && data.flashcards[0].front is string && data.flashcards[0].front.size() <= 320 && data.flashcards[0].back is string && data.flashcards[0].back.size() <= 640))))
+        && (!('quizQuestions' in data) || (data.quizQuestions is list && data.quizQuestions.size() <= 15 && (data.quizQuestions.size() == 0 || (data.quizQuestions[0] is map && data.quizQuestions[0].keys().hasOnly(['question', 'options', 'correctIndex', 'explanation']) && data.quizQuestions[0].question is string && data.quizQuestions[0].question.size() <= 400))))
+        && (!('learningPlan' in data) || (data.learningPlan is list && data.learningPlan.size() <= 12 && (data.learningPlan.size() == 0 || (data.learningPlan[0] is map && data.learningPlan[0].keys().hasOnly(['title', 'durationMinutes', 'objectives', 'completed']) && data.learningPlan[0].title is string && data.learningPlan[0].title.size() <= 180))))
+        && data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 100
+        && (!('lastScorePercent' in data) || (data.lastScorePercent is number && data.lastScorePercent >= 0 && data.lastScorePercent <= 100))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Rules
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredInferenceMode', 'preferredCloudModel', 'updatedAt']);
+      allow delete: if false;
+
+      match /materials/{materialId} {
+        allow get: if isValidId(userId) && isValidId(materialId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(materialId)
+          && isVerifiedOwner(userId)
+          && isValidMaterial(incoming(), userId, materialId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(materialId)
+          && isVerifiedOwner(userId)
+          && isValidMaterial(incoming(), userId, materialId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'sourceType', 'content', 'summary', 'sourceInfo', 'pinned', 'tags', 'wordCount', 'masteryStatus', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['masteryStatus', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['summary', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(materialId) && isVerifiedOwner(userId);
+      }
+
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(conversationId)
+          && isVerifiedOwner(userId)
+          && isValidConversation(incoming(), userId, conversationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(conversationId)
+          && isVerifiedOwner(userId)
+          && isValidConversation(incoming(), userId, conversationId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'selectedMaterialIds', 'inferenceMode', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(conversationId) && isVerifiedOwner(userId);
+
+        match /messages/{messageId} {
+          allow get: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) && isOwner(userId);
+          allow list: if isValidId(userId) && isValidId(conversationId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+          allow create: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId)
+            && isVerifiedOwner(userId)
+            && isValidChatMessage(incoming(), userId, conversationId, messageId)
+            && incoming().createdAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId));
+          allow update: if false;
+          allow delete: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) && isVerifiedOwner(userId);
+        }
+      }
+
+      match /studySets/{studySetId} {
+        allow get: if isValidId(userId) && isValidId(studySetId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(studySetId)
+          && isVerifiedOwner(userId)
+          && isValidStudySet(incoming(), userId, studySetId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/materials/$(incoming().materialId));
+        allow update: if isValidId(userId) && isValidId(studySetId)
+          && isVerifiedOwner(userId)
+          && isValidStudySet(incoming(), userId, studySetId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().materialId == existing().materialId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completedCount', 'lastScorePercent', 'learningPlan', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(studySetId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

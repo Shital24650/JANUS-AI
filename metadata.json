@@ -1,0 +1,6 @@
+{
+  "name": "JANUS AI",
+  "description": "Local-first hybrid intelligence knowledge companion powered by Firebase AI Logic, Cloud Firestore, and Firebase App Check.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
