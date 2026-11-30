@@ -1,7 +1,7 @@
 # JANUS AI — Verification Report
 
 **Repository:** https://github.com/Shital24650/JANUS-AI  
-**Production app:** https://janus-ai-9421d.web.app/  
+**Production app:** https://janus-ai-9421d.firebaseapp.com/  
 **Firebase project:** `janus-ai-9421d`  
 **Report prepared:** 2026-11-30
 
