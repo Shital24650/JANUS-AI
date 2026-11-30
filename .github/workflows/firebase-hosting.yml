@@ -43,7 +43,7 @@ jobs:
           VITE_FIREBASE_APPCHECK_SITE_KEY: ${{ vars.VITE_FIREBASE_APPCHECK_SITE_KEY }}
           VITE_FIREBASE_APPCHECK_PROVIDER: ${{ vars.VITE_FIREBASE_APPCHECK_PROVIDER }}
           VITE_FIREBASE_APPCHECK_DEBUG: "false"
-          VITE_FIREBASE_AI_CLOUD_MODEL: ${{ vars.VITE_FIREBASE_AI_CLOUD_MODEL }}
+          VITE_FIREBASE_AI_CLOUD_MODEL: "gemini-3.8-flash"
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
