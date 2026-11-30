@@ -145,10 +145,12 @@ export function subscribeToMaterials(
   }
 
   const path = `users/${userId}/materials`;
+  // Keep the live vault query to a single equality filter. The UI already
+  // sorts materials by pinned state and updatedAtMs after receiving the snapshot.
+  // This avoids requiring a composite Firestore index just to display saved items.
   const q = query(
     collection(db, 'users', userId, 'materials'),
-    where('ownerId', '==', userId),
-    orderBy('updatedAt', 'desc')
+    where('ownerId', '==', userId)
   );
 
   return onSnapshot(
