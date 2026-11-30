@@ -55,7 +55,7 @@ export const RECOMMENDED_FIREBASE_ENV_KEYS = [
   'VITE_FIREBASE_APPCHECK_SITE_KEY',
 ] as const;
 
-export const DEFAULT_CLOUD_MODEL = 'gemini-2.5-flash';
+export const DEFAULT_CLOUD_MODEL = 'gemini-3.8-flash';
 
 export function readFirebaseEnvConfig(envSource: EnvSource = getViteEnv()): FirebaseEnvConfig {
   const providerRaw = envSource.VITE_FIREBASE_APPCHECK_PROVIDER?.trim();
