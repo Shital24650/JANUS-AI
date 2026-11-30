@@ -40,7 +40,7 @@ describe('Firebase Environment Config Validation', () => {
       VITE_FIREBASE_APPCHECK_SITE_KEY: '6LeTestSiteKey',
       VITE_FIREBASE_APPCHECK_PROVIDER: 'recaptcha-enterprise',
       VITE_FIREBASE_APPCHECK_DEBUG: 'true',
-      VITE_FIREBASE_AI_CLOUD_MODEL: 'gemini-2.5-flash',
+      VITE_FIREBASE_AI_CLOUD_MODEL: 'gemini-3.8-flash',
     };
 
     const status = getFirebaseConfigStatus(env);
@@ -53,6 +53,6 @@ describe('Firebase Environment Config Validation', () => {
     expect(status.appCheckProvider).toBe('recaptcha-enterprise');
     expect(parsed.firestoreDatabaseId).toBe('(default)');
     expect(parsed.appCheckDebug).toBe(true);
-    expect(parsed.cloudModel).toBe('gemini-2.5-flash');
+    expect(parsed.cloudModel).toBe('gemini-3.8-flash');
   });
 });
